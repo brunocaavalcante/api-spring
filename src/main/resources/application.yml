@@ -1,0 +1,114 @@
+# ============================================================
+# APPLICATION.YML — Configuração principal da aplicação
+# ============================================================
+# Este arquivo define as configurações COMUNS a todos os perfis.
+# Perfis específicos sobrescrevem ou adicionam configurações:
+#   application-dev.yml  → desenvolvimento local
+#   application-prod.yml → produção
+#
+# Para ativar um perfil:
+#   mvn spring-boot:run -Dspring-boot.run.profiles=dev
+#   ou via variável de ambiente: SPRING_PROFILES_ACTIVE=dev
+# ============================================================
+
+spring:
+  # Nome da aplicação (aparece nos logs e no Actuator)
+  application:
+    name: api-spring
+
+  # Perfil ativo padrão — em produção sobrescreva com a variável de ambiente
+  profiles:
+    active: dev
+
+  # ==========================================================
+  # DATASOURCE — conexão com PostgreSQL
+  # ==========================================================
+  datasource:
+    url: jdbc:postgresql://localhost:5432/appdb
+    username: appuser
+    password: apppassword
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # HikariCP é o pool de conexões padrão do Spring Boot
+      maximum-pool-size: 10        # máximo de conexões simultâneas
+      minimum-idle: 2              # conexões mínimas mantidas abertas
+      connection-timeout: 30000    # ms para aguardar uma conexão do pool
+
+  # ==========================================================
+  # JPA / HIBERNATE
+  # ==========================================================
+  jpa:
+    hibernate:
+      # ATENÇÃO: configure por perfil (dev/prod)
+      # create-drop → recria o banco a cada restart (só dev)
+      # validate    → só valida que as tabelas batem com as entidades (prod)
+      # none        → Flyway cuida das migrações (prod com Flyway)
+      ddl-auto: create-drop
+    show-sql: false                # ative no perfil dev para ver as queries
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true           # SQL formatado nos logs (quando show-sql=true)
+        default_schema: public
+
+  # ==========================================================
+  # SPRING SECURITY — OAuth2 Resource Server (Keycloak)
+  # ==========================================================
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Keycloak fornece as chaves públicas nesta URI
+          # O Spring Boot busca automaticamente o JWKS (JSON Web Key Set)
+          # para validar a assinatura dos tokens JWT
+          issuer-uri: http://localhost:8080/realms/api-realm
+
+# ==========================================================
+# SERVIDOR EMBUTIDO (Tomcat)
+# ==========================================================
+server:
+  # Porta 8081 para não conflitar com o Keycloak (porta 8080)
+  port: 8081
+  servlet:
+    context-path: /               # path base da API
+
+# ==========================================================
+# KEYCLOAK — propriedades customizadas
+# Usadas pelo JwtAuthConverter para extrair roles
+# ==========================================================
+keycloak:
+  realm: api-realm
+  client-id: api-client
+
+# ==========================================================
+# SPRINGDOC / SWAGGER
+# ==========================================================
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    # Acesse: http://localhost:8081/swagger-ui/index.html
+  # Agrupa endpoints por tags definidas nos controllers
+  show-actuator: false
+
+# ==========================================================
+# ACTUATOR — endpoints de monitoramento
+# ==========================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info      # exponha apenas o necessário
+  endpoint:
+    health:
+      show-details: always
+
+# ==========================================================
+# LOGGING
+# ==========================================================
+logging:
+  level:
+    root: INFO
+    com.api.apispring: DEBUG       # nosso código com mais detalhes
+    org.springframework.security: INFO

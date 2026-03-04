@@ -1,0 +1,37 @@
+# ============================================================
+# APPLICATION-PROD.YML — Configurações de PRODUÇÃO
+# ============================================================
+# Ativo quando: SPRING_PROFILES_ACTIVE=prod
+# NUNCA commite senhas reais aqui — use variáveis de ambiente!
+# ============================================================
+
+spring:
+  datasource:
+    # Em produção, os valores vêm de variáveis de ambiente:
+    # DB_URL, DB_USERNAME, DB_PASSWORD
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      # "validate" → Hibernate verifica se as tabelas batem com as @Entity
+      # mas NÃO altera nada. Use Flyway para migrations em produção.
+      ddl-auto: validate
+    show-sql: false
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Em produção, Keycloak estará em outro host
+          issuer-uri: ${KEYCLOAK_ISSUER_URI}
+
+keycloak:
+  realm: ${KEYCLOAK_REALM}
+  client-id: ${KEYCLOAK_CLIENT_ID}
+
+logging:
+  level:
+    root: WARN
+    com.api.apispring: INFO

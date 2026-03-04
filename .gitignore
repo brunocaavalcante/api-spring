@@ -1,0 +1,33 @@
+# Java
+target/
+*.class
+*.jar
+*.war
+
+# Maven
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# VS Code Java Extension
+.classpath
+.project
+.settings/
+.factorypath
+
+# IDE
+.idea/
+*.iml
+*.iws
+
+# Log files
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env — NUNCA commite senhas!
+.env
+*.env

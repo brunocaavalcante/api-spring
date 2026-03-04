@@ -1,0 +1,27 @@
+# ============================================================
+# APPLICATION-DEV.YML — Configurações de DESENVOLVIMENTO
+# ============================================================
+# Ativo quando: SPRING_PROFILES_ACTIVE=dev
+# Sobrescreve valores do application.yml para o ambiente local
+# ============================================================
+
+spring:
+  jpa:
+    hibernate:
+      # Recria o banco a cada restart — útil em dev para testar mudanças no schema
+      # NUNCA use em produção (você perde todos os dados!)
+      ddl-auto: create-drop
+    show-sql: true                 # exibe as queries SQL no console
+
+  devtools:
+    restart:
+      enabled: true               # restart automático ao salvar arquivos
+    livereload:
+      enabled: true               # reload automático no browser
+
+logging:
+  level:
+    com.api.apispring: DEBUG
+    org.springframework.security: DEBUG   # logs detalhados de autenticação
+    org.hibernate.SQL: DEBUG             # queries SQL
+    org.hibernate.type.descriptor.sql: TRACE  # valores dos parâmetros nas queries

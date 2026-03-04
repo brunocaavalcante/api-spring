@@ -1,0 +1,150 @@
+### ============================================================
+### TESTES HTTP — REST Client (VS Code extension: humao.rest-client)
+### ============================================================
+### Como usar:
+### 1. Instale a extension "REST Client" (humao.rest-client)
+### 2. Obtenha um token do Keycloak (veja a seção "AUTH" abaixo)
+### 3. Cole o token em @token abaixo
+### 4. Clique em "Send Request" acima de cada requisição
+### ============================================================
+
+### Variáveis globais — altere conforme seu ambiente
+@baseUrl = http://localhost:8081
+@keycloakUrl = http://localhost:8080
+@realm = api-realm
+@clientId = api-client
+@userId = '1'
+@clientSecret = SEU_CLIENT_SECRET_AQUI
+
+### Token JWT — obtenha no bloco abaixo e cole aqui
+@token = SEU_TOKEN_JWT_AQUI
+
+
+### ===========================================================
+### AUTH — Obter token do Keycloak
+### ===========================================================
+
+# @name getToken
+POST {{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username=admin@teste.com&password=senha123
+
+###
+# Após executar acima, copie o "access_token" e cole em @token
+
+
+### ===========================================================
+### USUÁRIOS
+### ===========================================================
+
+### Listar todos os usuários (precisa de role USER ou ADMIN)
+GET {{baseUrl}}/api/v1/users
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### Buscar usuário por ID
+GET {{baseUrl}}/api/v1/users/{{userId}}
+Authorization: Bearer {{token}}
+
+###
+
+### Criar usuário (precisa de role ADMIN)
+POST {{baseUrl}}/api/v1/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "João Silva",
+  "email": "joao.silva@exemplo.com",
+  "keycloakId": "uuid-do-user-no-keycloak"
+}
+
+###
+
+### Atualizar usuário (precisa de role ADMIN)
+PUT {{baseUrl}}/api/v1/users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "João Silva Atualizado",
+  "email": "joao.novo@exemplo.com"
+}
+
+###
+
+### Desativar usuário — soft delete (precisa de role ADMIN)
+DELETE {{baseUrl}}/api/v1/users/{{userId}}
+Authorization: Bearer {{token}}
+
+
+### ===========================================================
+### CLIENTES
+### ===========================================================
+
+### Listar todos os clientes
+GET {{baseUrl}}/api/v1/clients
+Authorization: Bearer {{token}}
+
+###
+
+### Buscar cliente por ID
+GET {{baseUrl}}/api/v1/clients/{{clientId}}
+Authorization: Bearer {{token}}
+
+###
+
+### Criar cliente — CPF (Pessoa Física)
+POST {{baseUrl}}/api/v1/clients
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Maria Souza",
+  "email": "maria.souza@exemplo.com",
+  "phone": "(11) 98765-4321",
+  "document": "12345678901",
+  "documentType": "CPF"
+}
+
+###
+
+### Criar cliente — CNPJ (Pessoa Jurídica)
+POST {{baseUrl}}/api/v1/clients
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Empresa Exemplo LTDA",
+  "email": "contato@empresa.com",
+  "phone": "(11) 3333-4444",
+  "document": "12345678000199",
+  "documentType": "CNPJ"
+}
+
+###
+
+### Meus clientes (criados pelo usuário autenticado)
+GET {{baseUrl}}/api/v1/clients/my-clients
+Authorization: Bearer {{token}}
+
+###
+
+### Desativar cliente (precisa de role ADMIN)
+DELETE {{baseUrl}}/api/v1/clients/{{clientId}}
+Authorization: Bearer {{token}}
+
+
+### ===========================================================
+### HEALTH CHECK — sem autenticação
+### ===========================================================
+
+GET {{baseUrl}}/actuator/health
+
+###
+
+### Swagger UI — abra no browser
+# http://localhost:8081/swagger-ui/index.html

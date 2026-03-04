@@ -1,0 +1,94 @@
+# ============================================================
+# DOCKER COMPOSE — Infraestrutura de Desenvolvimento
+# ============================================================
+# Sobe dois serviços:
+#   1. PostgreSQL  — banco de dados da aplicação
+#   2. Keycloak    — servidor de autenticação/autorização (JWT)
+#
+# Ambos compartilham o mesmo PostgreSQL (schemas separados),
+# simplificando o ambiente de desenvolvimento.
+#
+# Como usar:
+#   docker compose up -d        → sobe tudo em segundo plano
+#   docker compose down         → para e remove containers
+#   docker compose logs -f      → acompanha logs em tempo real
+#   docker compose ps           → lista status dos containers
+# ============================================================
+
+services:
+
+  # ==========================================================
+  # POSTGRESQL 16
+  # Banco relacional principal da aplicação.
+  # O Keycloak também usa este banco (schema "keycloak").
+  # ==========================================================
+  postgres:
+    image: postgres:16-alpine       # alpine = imagem menor (~80MB)
+    container_name: postgres
+    restart: unless-stopped         # reinicia automaticamente (exceto se parado manualmente)
+    environment:
+      POSTGRES_DB: appdb            # banco da aplicação
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppassword
+    ports:
+      - "5432:5432"                 # porta local:porta container
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # dados persistidos mesmo após docker compose down
+    networks:
+      - app-network
+    healthcheck:
+      # O Keycloak depende deste healthcheck — só sobe depois que o Postgres estiver pronto
+      test: ["CMD-SHELL", "pg_isready -U appuser -d appdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================================
+  # KEYCLOAK 26
+  # Servidor de identidade e acesso (IAM).
+  # Fornece tokens JWT que nossa API valida.
+  #
+  # Acesse o admin console em: http://localhost:8080
+  # Usuário: admin | Senha: admin
+  # ==========================================================
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1.0
+    container_name: keycloak
+    restart: unless-stopped
+    # "start-dev" desabilita TLS e algumas checagens — apenas para desenvolvimento
+    # Em produção use "start" com KC_HOSTNAME configurado
+    command: start-dev
+    environment:
+      # Conecta o Keycloak ao PostgreSQL (schema separado "keycloak")
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/appdb
+      KC_DB_USERNAME: appuser
+      KC_DB_PASSWORD: apppassword
+      KC_DB_SCHEMA: keycloak
+      # Credenciais do painel admin
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: 8080
+      # Desabilita restrições de hostname em dev
+      KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME_STRICT_HTTPS: "false"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy  # aguarda o healthcheck do postgres passar
+    networks:
+      - app-network
+
+# ==========================================================
+# VOLUMES — dados persistidos no host
+# ==========================================================
+volumes:
+  postgres_data:
+
+# ==========================================================
+# NETWORKS — isolamento de rede entre containers
+# ==========================================================
+networks:
+  app-network:
+    driver: bridge

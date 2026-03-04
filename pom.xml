@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        SPRING BOOT PARENT
+        Herdar do parent do Spring Boot nos dá:
+        - Versões gerenciadas de TODAS as dependências (não precisamos definir versão de cada uma)
+        - Plugin de build configurado
+        - Configurações de encoding, Java version, etc.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.4.0</version>
+        <relativePath/>
+    </parent>
+
+    <!-- Identificação do projeto -->
+    <groupId>com.api</groupId>
+    <artifactId>api-spring</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>jar</packaging>
+    <name>api-spring</name>
+    <description>API Spring Boot com Clean Architecture, PostgreSQL e Keycloak</description>
+
+    <properties>
+        <!-- Java 21 LTS — versão mínima para Spring Boot 3.x -->
+        <java.version>21</java.version>
+
+        <!--
+            MAPSTRUCT — gera código de conversão entre objetos em tempo de compilação.
+            Mais seguro (type-safe) e mais rápido que reflexão (ex: ModelMapper).
+        -->
+        <mapstruct.version>1.6.3</mapstruct.version>
+
+        <!--
+            LOMBOK — gera boilerplate (getters, setters, construtores, builders)
+            em tempo de compilação via annotations (@Data, @Builder, etc.)
+        -->
+        <lombok.version>1.18.36</lombok.version>
+
+        <!--
+            LOMBOK-MAPSTRUCT-BINDING — garante que o Lombok processa ANTES do MapStruct.
+            Sem isso, o MapStruct não encontra os getters/setters gerados pelo Lombok.
+        -->
+        <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- ================================================================
+             CAMADA WEB — Spring MVC
+             Inclui: Tomcat embutido, Jackson (JSON), Spring MVC, etc.
+             ================================================================ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- ================================================================
+             PERSISTÊNCIA — Spring Data JPA + PostgreSQL
+             Spring Data JPA: abstração sobre Hibernate (ORM)
+             PostgreSQL: driver JDBC para conectar ao banco
+             ================================================================ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope> <!-- só em runtime, não precisa compilar contra ele -->
+        </dependency>
+
+        <!-- ================================================================
+             SEGURANÇA — Spring Security + OAuth2 Resource Server
+             spring-boot-starter-security: filtros de segurança, autenticação
+             oauth2-resource-server: valida tokens JWT (integração com Keycloak)
+             ================================================================ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+
+        <!-- ================================================================
+             VALIDAÇÃO — Bean Validation (JSR-380)
+             Permite usar @NotNull, @Email, @Size, @NotBlank nos DTOs
+             ================================================================ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- ================================================================
+             ACTUATOR — endpoints de monitoramento
+             /actuator/health → usado por Docker/Kubernetes para healthcheck
+             /actuator/info → informações da aplicação
+             ================================================================ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- ================================================================
+             LOMBOK — reduz boilerplate via annotations
+             @Data = @Getter + @Setter + @ToString + @EqualsAndHashCode
+             @Builder = padrão Builder
+             @RequiredArgsConstructor = construtor para campos final (injeção de dependência)
+             ================================================================ -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <optional>true</optional> <!-- não vai para o JAR final -->
+        </dependency>
+
+        <!-- ================================================================
+             MAPSTRUCT — mapeamento entre objetos (Entity ↔ Domain ↔ DTO)
+             Gerado em tempo de compilação = zero overhead em runtime
+             ================================================================ -->
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+            <version>${mapstruct.version}</version>
+        </dependency>
+
+        <!-- ================================================================
+             SPRINGDOC / SWAGGER — documentação automática da API
+             Acesse: http://localhost:8081/swagger-ui/index.html
+             ================================================================ -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.7.0</version>
+        </dependency>
+
+        <!-- ================================================================
+             DEV TOOLS — restart automático ao salvar arquivos
+             Só ativo em desenvolvimento (não vai para o JAR de produção)
+             ================================================================ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ================================================================
+             TESTES
+             spring-boot-starter-test: JUnit 5 + Mockito + AssertJ
+             spring-security-test: utilitários para testar endpoints protegidos
+             ================================================================ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <!-- Plugin principal do Spring Boot: empacota como JAR executável -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Remove Lombok do JAR final (era só para compilação) -->
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+
+            <!--
+                CRÍTICO: Configuração dos Annotation Processors.
+                A ORDEM importa:
+                1. Lombok processa primeiro → gera getters/setters
+                2. lombok-mapstruct-binding → garante a ordem
+                3. MapStruct processa depois → usa os getters/setters do Lombok
+
+                Sem essa configuração, MapStruct não enxerga os métodos do Lombok
+                e você verá erros "Cannot find symbol" em tempo de compilação.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>${lombok-mapstruct-binding.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>${mapstruct.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <!-- Diz ao MapStruct para registrar mappers como @Component do Spring -->
+                    <compilerArgs>
+                        <compilerArg>-Amapstruct.defaultComponentModel=spring</compilerArg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>
